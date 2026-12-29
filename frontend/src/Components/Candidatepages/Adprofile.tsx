@@ -1,202 +1,187 @@
-import axios from "axios";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { BACKEND_URL } from "../../Config";
-
-const AddProfile = () => {
-    const navigate=useNavigate();
-  const [profile, setProfile] = useState<any>({
-    description: "",
-    skills: [],
-    location: "",
-    exprerience: [],
-    education: [],
-  });
-
-  const [skillsInput, setSkillsInput] = useState("");
-  
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setProfile({...profile, [e.target.name]: e.target.value });
-  };
-
-  const handleUpdateFields = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      await axios.post(
-        `${BACKEND_URL}/api/v1/candidatehandler/addinfotoprofile`,
-        {
-          description: profile.description,
-          location: profile.location,
-          skills: skillsInput.split(",").map((s) => s.trim()),
-          exprerience: profile.exprerience,
-          education: profile.education,
-        },
-        {
-          headers: {
-            Authorization: localStorage.getItem("token"),
-          },
-        }
-      );
-      alert("Profile created successfully!");
-    } catch (err) {
-      console.error(err);
-      alert("Error creating profile!");
-    }
-  };
-
-  return (
-    <div className="max-w-2xl mx-auto mt-10 bg-white shadow-lg rounded-xl p-6">
-      <h2 className="text-2xl font-bold mb-6 text-center">Update Profile</h2>
-       <div className="flex flex-col items-center mb-6"> 
-        <label className="relative w-32 h-32">
- <img src={profile.profielphoto || "https://img.icons8.com/ios-filled/100/user-male-circle.png"} 
-       alt="Profile" className="w-32 h-32 rounded-full object-cover border-2 border-gray-300" /> 
-       <input type="file" accept="image/*" className="hidden" id="photoInput" /> 
-       <label htmlFor="photoInput" className="absolute bottom-0 right-0 bg-blue-600 text-white p-2 rounded-full cursor-pointer shadow-md hover:bg-blue-700" > 
-        + </label> </label> <p className="text-sm text-gray-500 mt-2">Click + to change photo</p> </div>
-      <form className="space-y-4" onSubmit={handleUpdateFields}>
-        <textarea
-          name="description"
-          value={profile.description}
-          onChange={handleChange}
-          placeholder="About you"
-          className="w-full border rounded-lg p-2"
-        />
-
-        <input
-          type="text"
-          name="location"
-          value={profile.location}
-          onChange={handleChange}
-          placeholder="Location"
-          className="w-full border rounded-lg p-2"
-        />
-
-        <input
-          type="text"
-          name="skills"
-          value={skillsInput}
-          onChange={(e) => setSkillsInput(e.target.value)}
-          placeholder="Skills (comma separated)"
-          className="w-full border rounded-lg p-2"
-        />
-        <div>
-          <h3 className="text-lg font-semibold mb-2">Education</h3>
-          {(profile.education || []).map((edu: any, index: number) => (
-            <div key={index} className="flex gap-2 mb-2">
-              <input
-                type="text"
-                placeholder="Degree"
-                value={edu.degree}
-                onChange={(e) => {
-                  const newEdu = [...profile.education];
-                  newEdu[index].degree = e.target.value;
-                  setProfile({ ...profile, education: newEdu });
-                }}
-                className="border p-2 rounded w-1/3"
-              />
-              <input
-                type="text"
-                placeholder="Institute"
-                value={edu.institute}
-                onChange={(e) => {
-                  const newEdu = [...profile.education];
-                  newEdu[index].institute = e.target.value;
-                  setProfile({ ...profile, education: newEdu });
-                }}
-                className="border p-2 rounded w-1/3"
-              />
-              <input
-                type="number"
-                placeholder="Year"
-                value={edu.year}
-                onChange={(e) => {
-                  const newEdu = [...profile.education];
-                  newEdu[index].year = e.target.value;
-                  setProfile({ ...profile, education: newEdu });
-                }}
-                className="border p-2 rounded w-1/3"
-              />
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={() =>
-              setProfile({
-                ...profile,
-                education: [...profile.education, { degree: "", institute: "", year: "" }],
-              })
-            }
-            className="bg-blue-500 text-white px-3 py-1 rounded"
-          >
-            + Add Education
-          </button>
-        </div>
-        <div>
-          <h3 className="text-lg font-semibold mb-2">Experience</h3>
-          {(profile.exprerience || []).map((exp: any, index: number) => (
-            <div key={index} className="flex gap-2 mb-2">
-              <input
-                type="text"
-                placeholder="Company"
-                value={exp.company}
-                onChange={(e) => {
-                  const newExp = [...profile.exprerience];
-                  newExp[index].company = e.target.value;
-                  setProfile({ ...profile, exprerience: newExp });
-                }}
-                className="border p-2 rounded w-1/3"
-              />
-              <input
-                type="text"
-                placeholder="Role"
-                value={exp.role}
-                onChange={(e) => {
-                  const newExp = [...profile.exprerience];
-                  newExp[index].role = e.target.value;
-                  setProfile({ ...profile, exprerience: newExp });
-                }}
-                className="border p-2 rounded w-1/3"
-              />
-              <input
-                type="number"
-                placeholder="Years"
-                value={exp.years}
-                onChange={(e) => {
-                  const newExp = [...profile.exprerience];
-                  newExp[index].years = e.target.value;
-                  setProfile({ ...profile, exprerience: newExp });
-                }}
-                className="border p-2 rounded w-1/3"
-              />
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={() =>
-              setProfile({
-                ...profile,
-                exprerience: [...profile.exprerience, { company: "", role: "", years: "" }],
-              })
-            }
-            className="bg-blue-500 text-white px-3 py-1 rounded"
-          >
-            + Add Experience
-          </button>
-        </div>
-
-        <button
-          type="submit"
-          onClick={()=>{navigate("/mainpage")}}
-          className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700"
-        >
-          Save Changes
-        </button>
-      </form>
-    </div>
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import type { CandidateProfile } from "./Profile";
+import { api, message, skills } from "../../Config";
+export default function AddProfile({
+  profile,
+}: {
+  profile?: CandidateProfile;
+}) {
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [education, setEducation] = useState(
+    Array.isArray(profile?.education) ? profile.education : [],
   );
-};
-
-export default AddProfile;
+  const [experience, setExperience] = useState(
+    Array.isArray(profile?.exprerience) ? profile.exprerience : [],
+  );
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const body = {
+      description: fields.get("description"),
+      location: fields.get("location"),
+      profielphoto: fields.get("photo"),
+      skills: skills(String(fields.get("skills"))),
+      education,
+      exprerience: experience,
+    };
+    setBusy(true);
+    setError("");
+    try {
+      const response = profile
+        ? await api.put("/candidatehandler/update/profile", body)
+        : await api.post("/candidatehandler/addinfotoprofile", body);
+      if (response.status === 204) {
+        setError("Profile not found. Reload and try again.");
+        return;
+      }
+      navigate("/mainpage");
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <h1>{profile ? "Your profile" : "Create your profile"}</h1>
+      <form className="panel stack" onSubmit={save}>
+        {profile?.profielphoto && (
+          <img
+            className="w-16 h-16 rounded-full object-cover"
+            src={profile.profielphoto}
+            alt="Profile"
+            referrerPolicy="no-referrer"
+          />
+        )}
+        <label>
+          Profile photo URL
+          <input
+            type="url"
+            name="photo"
+            defaultValue={profile?.profielphoto}
+            placeholder="https://…"
+          />
+        </label>
+        <label>
+          About you
+          <textarea
+            required
+            name="description"
+            defaultValue={profile?.description}
+          />
+        </label>
+        <label>
+          Location
+          <input
+            required
+            name="location"
+            defaultValue={profile?.location ?? ""}
+          />
+        </label>
+        <label>
+          Skills, separated by commas
+          <input
+            name="skills"
+            defaultValue={profile?.skills.join(", ")}
+            placeholder="React, TypeScript, SQL"
+          />
+        </label>
+        <h2>Education</h2>
+        {education.map((row, i) => (
+          <div className="fields" key={i}>
+            {(["degree", "institute", "year"] as const).map((key) => (
+              <label key={key}>
+                {key}
+                <input
+                  required
+                  value={row[key]}
+                  onChange={(event) =>
+                    setEducation(
+                      education.map((item, index) =>
+                        index === i
+                          ? { ...item, [key]: event.target.value }
+                          : item,
+                      ),
+                    )
+                  }
+                />
+              </label>
+            ))}
+            <button
+              type="button"
+              className="danger"
+              onClick={() =>
+                setEducation(education.filter((_, index) => index !== i))
+              }
+            >
+              Remove
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="link justify-self-start"
+          onClick={() =>
+            setEducation([
+              ...education,
+              { degree: "", institute: "", year: "" },
+            ])
+          }
+        >
+          + Add education
+        </button>
+        <h2>Experience</h2>
+        {experience.map((row, i) => (
+          <div className="fields" key={i}>
+            {(["company", "role", "years"] as const).map((key) => (
+              <label key={key}>
+                {key}
+                <input
+                  required
+                  value={row[key]}
+                  onChange={(event) =>
+                    setExperience(
+                      experience.map((item, index) =>
+                        index === i
+                          ? { ...item, [key]: event.target.value }
+                          : item,
+                      ),
+                    )
+                  }
+                />
+              </label>
+            ))}
+            <button
+              type="button"
+              className="danger"
+              onClick={() =>
+                setExperience(experience.filter((_, index) => index !== i))
+              }
+            >
+              Remove
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="link justify-self-start"
+          onClick={() =>
+            setExperience([...experience, { company: "", role: "", years: "" }])
+          }
+        >
+          + Add experience
+        </button>
+        {error && <p role="alert">{error}</p>}
+        <div className="actions">
+          <button className="primary" disabled={busy}>
+            {busy ? "Saving…" : "Save profile"}
+          </button>
+          <Link to="/mainpage">{profile ? "Cancel" : "Skip for now"}</Link>
+        </div>
+      </form>
+    </>
+  );
+}

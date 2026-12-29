@@ -1,307 +1,204 @@
-import axios, { AxiosError } from "axios";
-import Usefetchpost from "../../hooks/Usefetchpost";
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Search } from "lucide-react";
+import { api, date, message, type Job } from "../../Config";
+import useJobs, { type Application } from "../../hooks/UseRecommend";
 import Header from "./Header";
-import Profile from "./Profile";
-import { useEffect, useState } from "react";
-import Footerbar from "./Footerbar";
-import { BookmarkCheck, Search } from "lucide-react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { BACKEND_URL } from "../../Config";
-const Mainpage=()=>{
+import JobCard from "../JobCard";
+import Problem from "../Problem";
 
-    interface jobinfo{
-        id:string,
-        title:string,
-        description:string,
-        postedAt:string,
-        deadline:string,
-        skillsrequired:string[],
-        salary:string,
-        location:string,
-        jobtype:string,
-        isActive:Boolean
-    }
-
-    interface response{
-      message:string,
-      jobid:string
-    }
-    const [jobMessages, setJobMessages] = useState<Record<string, string>>({});
-    const [jobid,setjobid]=useState("");
-     const { jobs: allJobs } = Usefetchpost<jobinfo>();
-      const [jobs, setJobs] = useState<jobinfo[]>([]);
-
-    const [savedJobs, setSavedJobs] = useState<Record<string, boolean>>({});
-    const [savemessage,setsavemessage]=useState<Record<string,string>>({});
-    const [searchitem,setsearchitem]=useState<string>("");
-    const [searchmessage,setsearchmessage]=useState<string>("");
-    const[satejobid,setsatejobid]=useState<string>("");
-    const navigate=useNavigate();
-    const location=useLocation();
-    const jobiid=location.state?.id || "";
-     
-  useEffect(() => {
-  if (jobiid) {
-    setsatejobid(jobiid);
-  }
-}, [location.state]);
-     
-
-
-//initially load all the jobs and the update the state  
-useEffect(() => {
-setJobs(allJobs);
-}, [allJobs]);
-
-//after clicking on the savejob it will update the samestate to the filter job
-useEffect(() => {
-  if (satejobid && allJobs.length > 0) {
-    const filtered = allJobs.filter((a) => a.id === satejobid);
-    setJobs(filtered);
-  }
-}, [satejobid, allJobs]);
-
-//reupdate the state of jobs when handleback will trigger
-const handleback = () => {
-  setJobs(allJobs); 
-  setsatejobid("");
-};
-
-
-
-
-    const handleisapply=async(jobiid:string)=>{
-      try{
-       const response= await axios.post<response>(
-      `${BACKEND_URL}/api/v1/candidatehandler/job/apply/${jobiid}`,
-      {}, 
-      {
-        headers: {
-          Authorization: localStorage.getItem("token"),
-        },
-      }
-    );
-
-    const {message,jobid}=response.data;
-       setJobMessages((prev) => ({
-        ...prev,
-      [jobiid]: message,
-    }));
-    setjobid(jobid);
-  }catch(err){
-   const error=err as AxiosError<{message:string}>
-   setJobMessages((prev) => ({
-      ...prev,
-      [jobiid]: error.response?.data?.message || "something went wrong",
-    }));
-  }};
-
-
-
-const handelsave=async(jobsaveid:string)=>{
-  try{
-   const response=await axios.post(`${BACKEND_URL}/api/v1/candidatefeatures/savejobs`,{
-    jobid:jobsaveid
-   },{
-    headers:{
-      Authorization:localStorage.getItem("token"),
-    }
-   });
-   const {message}=response.data;
-  
-   setsavemessage((prev)=>({
-    ...prev,
-    [jobsaveid]:message
-   }))
-  }catch(err){
-   const error=err as AxiosError<{message:string}>
-   setsavemessage((prev)=>({
-    ...prev,
-    [jobsaveid]:error.response?.data?.message || "something went wrong"
-   }))
-  }
-
-}
-
-useEffect(()=>{
-   const timer=setTimeout(() => {
-    setJobMessages({});
-    setsavemessage({});
-   }, 2000);
-   return ()=>clearTimeout(timer)
-},[jobMessages,savemessage]);
-
-useEffect(()=>{
-   if (!searchitem) {
-    setJobs(allJobs); 
-    return;
-  }
-    const timer=setTimeout(async() => {
-      try{
-      const response=await axios.get(`${BACKEND_URL}/api/v1/candidatefeatures/filterjobs`,{
-      params: { title:searchitem , location:searchitem },
-      headers: { 
-        Authorization: localStorage.getItem("token") 
-      },
-    }
-  );
-  const {searchjobs,message}=response.data;
-  setJobs(searchjobs)
-  setsearchmessage(message)
-}catch(err){
-const error=err as AxiosError<{message:string}>
-setsearchmessage(error.response?.data?.message || "something went wrong")
-
-}
-    },1500);
-
-return ()=> clearTimeout(timer);
-
-},[searchitem]);
-
-useEffect(()=>{
- const timer=setTimeout(() => {
-  setsearchmessage("")
- },3000);
-
- return ()=> clearTimeout(timer);
-
-},[searchmessage])
-
-
-
-return (
-  <>
-  <div className="bg-white shadow-md fixed top-0 left-0 w-full z-50">
-    <Header trigger={handleback}/>
-  </div>
-<div className="flex-1 mt-28 px-8 fixed top-0 left-0 w-full z-50 backdrop-blur-sm">
-  <div className="w-full max-w-md mx-auto ">
-<div className="relative ">
-  <span className="absolute inset-y-0 left-4 flex items-center"> <Search className="text-gray-500" size={20} /></span>
-  <input onChange={(e) => setsearchitem(e.target.value)}
-        type="text"
-        placeholder="Search jobs, Role, or location..."
-        className="w-full pl-12 pr-4 py-2.5 rounded-full border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none transition"/>
-  </div>
-<div className="mt-2 text-center text-red-600">{searchmessage} </div>
-  </div>
-</div>
-
-  <div>
-  <div className="flex gap-6 mt-36 max-w-7xl py-16 mx-auto px-4">
-  <div className="flex-1">
-    <h1 className="text-3xl font-bold mb-6 text-center text-gray-800">
-      💼 Job Listings
-    </h1>
-    {jobs.length>0 ? jobs.map((job) => (
-      <div
-        key={job.id}
-        className="border border-gray-200 rounded-xl p-6 mb-6 shadow-md bg-white hover:shadow-lg transition-shadow duration-200 ease-in-out"
-      >
-        <h2 className="text-xl font-semibold text-blue-700 mb-2">{job.title}</h2>
-        <p className="text-gray-600 mb-4">{job.description}</p>
-        <div className="grid grid-cols-2 gap-y-2 gap-x-4 text-sm text-gray-700">
-          <p>
-            <strong>📅 Post Date:</strong>{" "}
-            {new Date(job.postedAt).toLocaleString("en-US", {
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-            })}
-          </p>
-          <p>
-            <strong>⏳ Deadline:</strong>{" "}
-            {new Date(job.deadline).toLocaleString("en-US", {
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-            })}
-          </p>
-          <p>
-            <strong>📍 Location:</strong> {job.location}
-          </p>
-          <p>
-            <strong>💰 Salary:</strong> {job.salary}
-          </p>
-          <p>
-            <strong>🛠 Skills:</strong> {job.skillsrequired.join(", ")}
-          </p>
-          <p>
-            <strong>📂 Job Type:</strong> {job.jobtype}
-          </p>
-          <p>
-            
-            <strong>✅ Active:</strong>{" "}
-            <span
-              className={(new Date() <= new Date(job.deadline)) ? "text-green-600 font-medium" : "text-red-500 font-medium"}>
-              {(new Date() <= new Date(job.deadline)) ? "Yes" : "No"}
-            </span>
-          </p>
-        </div>
-        <div className="mt-4 flex">
-          <div>
-          <button
-          onClick={()=>{
-            handleisapply(job.id);
+export default function Mainpage() {
+  const [params, setParams] = useSearchParams();
+  const title = params.get("title") || "";
+  const location = params.get("location") || "";
+  const searching = !!(title || location);
+  return (
+    <>
+      <Header role="candidate" />
+      <main className="page">
+        <h1>Find jobs</h1>
+        <form
+          key={params.toString()}
+          className="panel search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            setParams({
+              title: String(data.get("title")).trim(),
+              location: String(data.get("location")).trim(),
+            });
           }}
-           className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 mt-2 rounded-lg shadow-sm transition-colors duration-200">
-           {jobid===job.id ? "Applied" : "Apply Now"}
+        >
+          <input
+            aria-label="Job title"
+            name="title"
+            placeholder="Job title"
+            defaultValue={title}
+          />
+          <input
+            aria-label="Location"
+            name="location"
+            placeholder="Location"
+            defaultValue={location}
+          />
+          <button className="primary">
+            <Search size={18} />
+            Search
           </button>
-          </div>
-          <div>
-          <button
-  onClick={() => {
-    handelsave(job.id);
-    setSavedJobs((prev) => ({
-      ...prev,
-      [job.id]: !prev[job.id], 
-    }));
-  }}
-  className="flex items-center gap-2 ml-60 bg-blue-50 hover:bg-blue-100 text-blue-700 px-4 py-2 rounded-lg border border-blue-300 shadow-sm transition"
->
-  {savedJobs[job.id] && savemessage[job.id]==="job is saved" ? (
-    <>
-      <BookmarkCheck className="w-5 h-5 text-green-600" />
-      Saved
+          {searching && (
+            <Link to="/mainpage" className="link">
+              Clear
+            </Link>
+          )}
+        </form>
+        <Jobs
+          key={params.toString()}
+          url={
+            searching
+              ? "/candidatefeatures/filterjobs?" +
+                new URLSearchParams({ title, location })
+              : "/adminjobhandler/alljobpost"
+          }
+        />
+      </main>
     </>
-    
-  ) : (
-    <>
-      <BookmarkCheck className="w-5 h-5 text-blue-600" />
-      Save
-    </>
-  )}
-     </button>
-     <div className={savemessage[job.id]==="job is saved" ? "ml-56 mt-4 text-green-500" : "ml-56 mt-4 text-red-500"}>{savemessage[job.id]}</div>
-    </div>
-
-        </div>
-        <div className={jobMessages[job.id]==="successfully applied for the job" ? "mt-6 text-green-500":"mt-6 text-red-500"}>{jobMessages[job.id]} </div>
-     <div className="border-t border-gray-200 mt-8 pt-4">
-  <h2
-  onClick={()=>{
-   navigate("/similarjobs",{state:{id:job.id}});
-  }} 
-  className="text-base font-semibold text-gray-800 cursor-pointer">
-    Similar jobs
-  </h2>
-</div>
-</div>
-    )) : "no jobs"}
-
-  </div>
-    <div className="sticky top-24 h-fit w-[400px] bg-white rounded-lg ml-20 p-4">
-      <Profile />
-    </div>
-  </div>
-  </div>
- <div className="bg-white shadow-md fixed bottom-0 left-0 w-full z-50 h-16">
-  <Footerbar/>
-</div>
-</>
-
-);
-
+  );
 }
-export default Mainpage;
+
+export function Jobs({ url, exclude }: { url: string; exclude?: string }) {
+  const result = useJobs(url);
+  const jobs = result.jobs.filter((job) => job.id !== exclude);
+  const saved = url.endsWith("/getallsavedjobs");
+  const applications = url.endsWith("/myallapplicatons");
+  const bookmarks = useJobs(
+    saved || applications ? "" : "/candidatefeatures/getallsavedjobs",
+  );
+  const history = useJobs(
+    applications ? "" : "/candidatehandler/myallapplicatons",
+  );
+  if (result.loading || result.error) return <Problem {...result} />;
+  if (!jobs.length)
+    return (
+      <p className="panel">
+        {saved
+          ? "No saved jobs yet."
+          : applications
+            ? "No applications yet."
+            : "No matching jobs found."}
+      </p>
+    );
+  return (
+    <div className="stack">
+      {jobs.map((job) => (
+        <JobCard key={job.id} job={job}>
+          <JobActions
+            job={job}
+            saved={saved}
+            alreadySaved={bookmarks.jobs.some((item) => item.id === job.id)}
+            alreadyApplied={history.jobs.some((item) => item.id === job.id)}
+            checking={history.loading || bookmarks.loading}
+            application={result.data?.alljobs?.find(
+              (item) => item.job.id === job.id,
+            )}
+            refresh={result.retry}
+          />
+        </JobCard>
+      ))}
+    </div>
+  );
+}
+
+function JobActions({
+  job,
+  saved,
+  alreadySaved,
+  alreadyApplied,
+  checking,
+  application,
+  refresh,
+}: {
+  job: Job;
+  saved: boolean;
+  alreadySaved: boolean;
+  alreadyApplied: boolean;
+  checking: boolean;
+  application?: Application;
+  refresh: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [changed, setBookmarked] = useState<boolean>();
+  const bookmarked = changed ?? (saved || alreadySaved);
+  const [submitted, setApplied] = useState(false);
+  const applied = submitted || alreadyApplied;
+  async function act(action: "save" | "apply" | "withdraw") {
+    if (
+      action === "withdraw" &&
+      !window.confirm("Withdraw your application for " + job.title + "?")
+    )
+      return;
+    setBusy(true);
+    setError("");
+    try {
+      if (action === "save") {
+        if (bookmarked)
+          await api.delete("/candidatefeatures/deletesavejobs/" + job.id);
+        else await api.post("/candidatefeatures/savejobs", { jobid: job.id });
+        setBookmarked(!bookmarked);
+        if (saved) refresh();
+      } else if (action === "apply") {
+        await api.post("/candidatehandler/job/apply/" + job.id, {});
+        setApplied(true);
+      } else {
+        await api.delete("/candidatehandler/job/delete/" + job.id);
+        refresh();
+      }
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      {application && (
+        <p className="mt-4">
+          Applied {date(application.appliedAt)} ·{" "}
+          <strong>{application.status}</strong>
+        </p>
+      )}
+      <div className="actions">
+        {application ? (
+          <button
+            className="danger"
+            disabled={busy}
+            onClick={() => act("withdraw")}
+          >
+            Withdraw application
+          </button>
+        ) : (
+          <>
+            <button
+              className="primary"
+              disabled={busy || checking || applied}
+              onClick={() => act("apply")}
+            >
+              {applied ? "Applied" : "Apply now"}
+            </button>
+            <button
+              className="outlineBtn"
+              disabled={busy || checking}
+              onClick={() => act("save")}
+            >
+              {bookmarked ? "Remove from saved" : "Save job"}
+            </button>
+          </>
+        )}
+        <Link className="link" to={"/similarjobs?id=" + job.id}>
+          Similar jobs
+        </Link>
+      </div>
+      {error && <p role="alert">{error}</p>}
+    </>
+  );
+}

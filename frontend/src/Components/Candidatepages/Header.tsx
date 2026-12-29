@@ -1,49 +1,72 @@
-import { User } from "lucide-react";
-import { useLocation, useNavigate } from "react-router-dom";
-
-
-
-const Header=({trigger,handelabout}:any)=>{
-  const navigate=useNavigate();
-  const location=useLocation();
-
-    return(
-        <>
-          <header className="bg-white shadow-md">
-      <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-       
-        <div className="flex items-center gap-3">
-          <span className="text-xl font-bold text-blue-600">HubHire.com</span>
-        </div>
-              
-        <div className="flex items-center gap-14">
-        <button
-      onClick={() =>{ if (location.pathname === "/mainpage") {
-    localStorage.removeItem("token");
-    navigate("/user-signin");
-  } else if (location.pathname === "/landingpage") {
-    localStorage.removeItem("admintoken");
-    navigate("/signin");
-  }}}
-          className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md transition">
-          Logout
-        </button>
-        {location.pathname !=="/landingpage" && <button 
-       onClick={trigger}
-       className="bg-gray-200 px-4 py-2 rounded">
-       All jobs
-       </button>}
-       {location.pathname==="/landingpage" &&
-       <button
-        onClick={handelabout}
-        className="p-2 rounded-full bg-gray-200 hover:bg-gray-300 transition">
-       <User className="w-6 h-6 text-gray-600" />
-       </button>}
-        </div>
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { LogOut } from "lucide-react";
+export default function Header({
+  role = "public",
+}: {
+  role?: "public" | "candidate" | "admin";
+}) {
+  const navigate = useNavigate();
+  const admin = role === "admin";
+  const links = admin
+    ? [
+        ["/landingpage", "All jobs"],
+        ["/aboutadmin", "My dashboard"],
+      ]
+    : [
+        ["/mainpage", "Find jobs"],
+        ["/recommendjobs", "Recommended"],
+        ["/savedjobs", "Saved jobs"],
+        ["/allapplications", "Applications"],
+        ["/update/profile", "Profile"],
+      ];
+  function logout() {
+    localStorage.removeItem(admin ? "admintoken" : "token");
+    navigate(admin ? "/signin" : "/user-signin", { replace: true });
+  }
+  return (
+    <header>
+      <div className="wrap bar">
+        <Link to="/" className="brand">
+          <svg
+            width="35"
+            height="35"
+            viewBox="0 0 36 36"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M2 12 11 3v12l10-10h12v12l-8 8V14L11 28v5H2z" />
+            <path d="M18 29 33 14v12l-7 7h-8z" opacity=".6" />
+          </svg>
+          HubHire
+        </Link>
+        {role === "public" ? (
+          <nav>
+            <Link to="/signin" className="employer">
+              For employers
+            </Link>
+            <Link to="/user-signin" className="outlineBtn">
+              Sign in
+            </Link>
+            <Link className="primary" to="/user-signup">
+              Register
+            </Link>
+          </nav>
+        ) : (
+          <>
+            <nav>
+              {links.map(([path, title]) => (
+                <NavLink key={path} to={path}>
+                  {title}
+                </NavLink>
+              ))}
+            </nav>
+            <button className="inline-flex items-center gap-2" onClick={logout}>
+              <LogOut size={17} />
+              Sign out
+            </button>
+          </>
+        )}
       </div>
     </header>
-        
-        </>
-    )
+  );
 }
-export default Header;
