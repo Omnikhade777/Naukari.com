@@ -18,7 +18,7 @@ export default function Mainpage() {
       <main className="page">
         <h1>Find jobs</h1>
         <form
-          key={params.toString()}
+          key={`search-form-${params.toString()}`}
           className="panel search"
           onSubmit={(event) => {
             event.preventDefault();
@@ -52,7 +52,7 @@ export default function Mainpage() {
           )}
         </form>
         <Jobs
-          key={params.toString()}
+          key={`job-results-${params.toString()}`}
           url={
             searching
               ? "/candidatefeatures/filterjobs?" +
