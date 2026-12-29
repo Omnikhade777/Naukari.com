@@ -1,18 +1,21 @@
 import { Navigate } from "react-router-dom";
 
-const Publicroute=({children}:any)=>{
-    const token=localStorage.getItem("token");
-    return token ? <Navigate to="/mainpage"/>:children;
-}
+const Publicroute = ({ children }: { children: React.ReactNode }) => {
+  const token = localStorage.getItem("token");
+  return token ? <Navigate to="/mainpage" /> : children;
+};
 export default Publicroute;
 
+export const Publicrouteofadmin = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => {
+  const token = localStorage.getItem("admintoken");
+  return token ? <Navigate to="/landingpage" /> : children;
+};
 
-export const Publicrouteofadmin=({children}:any)=>{
-    const token=localStorage.getItem("admintoken");
-    return token ? <Navigate to="/landingpage"/> : children;
-}
-
-export const RootRoute = ({ children }: any) => {
+export const RootRoute = ({ children }: { children: React.ReactNode }) => {
   const token = localStorage.getItem("token");
   const admintoken = localStorage.getItem("admintoken");
 
@@ -24,6 +27,5 @@ export const RootRoute = ({ children }: any) => {
     return <Navigate to="/mainpage" />;
   }
 
-  return children; 
+  return children;
 };
-

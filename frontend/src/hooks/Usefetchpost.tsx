@@ -1,27 +1,42 @@
-import axios from "axios";
 import { useEffect, useState } from "react";
-import { BACKEND_URL } from "../Config";
+import { api, message } from "../Config";
+import axios from "axios";
 
-
-  interface jobresponse<T>{
-      message:string,
-      posts:T[];
+export default function useFetch<T>(url: string) {
+  const [data, setData] = useState<T>();
+  const [error, setError] = useState("");
+  const [version, setVersion] = useState(0);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    if (!url) {
+      setLoading(false);
+      return;
     }
-    const Usefetchpost=<T,>()=>{
-    const [jobs,setjobs]=useState<T[]>([]);
-
-    
-    const getjobs=async()=>{
-    const response=await axios.get<jobresponse<T>>(`${BACKEND_URL}/api/v1/adminjobhandler/alljobpost`);
-    setjobs(response?.data?.posts);
- }
-
-    useEffect(()=>{
-    getjobs();
-     },[])
-
-
-     return {jobs,setjobs};
-
-    }
-export default Usefetchpost;
+    const controller = new AbortController();
+    setLoading(true);
+    setData(undefined);
+    setError("");
+    api
+      .get<T>(url, { signal: controller.signal })
+      .then((response) => setData(response.data))
+      .catch((err) => {
+        if (axios.isCancel(err)) return;
+        if (
+          url.startsWith("/candidatefeatures/filterjobs?") &&
+          err.response?.status === 400
+        )
+          setData(undefined);
+        else if (
+          url.endsWith("/recomendedjobs") &&
+          err.response?.status === 404
+        )
+          setError("Create your profile to see recommendations.");
+        else setError(message(err));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [url, version]);
+  return { data, loading, error, retry: () => setVersion((v) => v + 1) };
+}
