@@ -107,9 +107,8 @@ export default function AddProfile({
   }
   return (
     <>
-      <h1>{profile ? "Edit profile" : "Create your profile"}</h1>
       <form className="panel stack" onSubmit={save}>
-        <div className="stack">
+        <div className="stack inset">
           <ProfilePhoto key={photo} src={photo.trim()} />
           <label>
             Choose a profile photo
@@ -153,6 +152,7 @@ export default function AddProfile({
             </button>
           )}
         </div>
+        <h2>Personal summary</h2>
         <label>
           About you
           <textarea
@@ -272,7 +272,7 @@ export default function AddProfile({
               Cancel
             </button>
           ) : (
-            <Link to="/mainpage">Skip for now</Link>
+            <Link to="/dashboard">Skip for now</Link>
           )}
         </div>
       </form>

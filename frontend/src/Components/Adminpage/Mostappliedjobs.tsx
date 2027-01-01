@@ -1,28 +1,32 @@
 import { Link } from "react-router-dom";
-import type { Job } from "../../Config";
-import useFetch from "../../hooks/Usefetchpost";
-import Problem from "../Problem";
-import JobCard from "../JobCard";
-export default function Mostappliedjobs() {
-  const result = useFetch<{
-    mostapplied: (Job & { _count: { applications: number } })[];
-  }>("/adminoperations/stats");
+import type { Posting } from "./Aboutpage";
+import { Empty } from "../Workspace";
+export default function Mostappliedjobs({ jobs }: { jobs: Posting[] }) {
+  const max = Math.max(1, ...jobs.map((job) => job._count.applications));
   return (
-    <div className="stack">
-      <Problem {...result} />
-      {result.data?.mostapplied.length === 0 && (
-        <p className="panel">No posts yet.</p>
+    <section className="panel">
+      <h2>Applications by opening</h2>
+      <p className="mt-2">Select a role to review its applicants.</p>
+      {!jobs.length && (
+        <Empty
+          title="No listings to compare"
+          link="/aboutadmin?view=post"
+          label="Post a job"
+        />
       )}
-      {result.data?.mostapplied.map((job) => (
-        <JobCard key={job.id} job={job}>
-          <Link
-            className="link inline-block mt-5"
-            to={"/application?id=" + job.id}
-          >
-            Applications ({job._count.applications}) →
-          </Link>
-        </JobCard>
+      {jobs.map((job) => (
+        <Link
+          key={job.id}
+          className="chart-line"
+          to={"/application?id=" + job.id}
+        >
+          <strong>{job.title}</strong>
+          <span>
+            <i style={{ width: (job._count.applications / max) * 100 + "%" }} />
+          </span>
+          <strong>{job._count.applications}</strong>
+        </Link>
       ))}
-    </div>
+    </section>
   );
 }

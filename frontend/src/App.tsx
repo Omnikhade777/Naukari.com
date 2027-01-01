@@ -1,3 +1,4 @@
+import Dashboard from "./Components/Candidatepages/Dashboard";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Signup from "./Components/authentication/AdminSignup";
 import Signin from "./Components/authentication/AdminSignin";
@@ -103,6 +104,14 @@ function App() {
               <Publicroute>
                 <CandidateForgetpass />
               </Publicroute>
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <Privateroute>
+                <Dashboard />
+              </Privateroute>
             }
           />
           <Route

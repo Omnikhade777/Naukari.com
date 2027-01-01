@@ -1,0 +1,559 @@
+.discover {
+  min-height: 100vh;
+  background: #f6f8fc;
+  color: #172443;
+  --blue: #2854d9;
+  --line: #dce3ee;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+.discover .wrap {
+  width: min(1160px, 91%);
+}
+.discover .bar {
+  min-height: 72px;
+}
+.discover .brand {
+  font-size: 26px;
+}
+.discover nav {
+  gap: 30px;
+  color: #475571;
+  font-size: 14px;
+}
+.discover .bar button {
+  font-size: 14px;
+}
+.find-hero {
+  position: relative;
+  background: #eaf3ff;
+  isolation: isolate;
+  margin-bottom: 66px;
+}
+.landscape {
+  position: absolute;
+  inset: 0 0 0 auto;
+  height: 100%;
+  width: min(790px, 100%);
+  mask-image: linear-gradient(to right, transparent, #000 35%);
+  z-index: -1;
+}
+.find-hero h1 {
+  padding: 41px 0 25px;
+  margin: 0;
+  font-size: clamp(30px, 3.1vw, 42px);
+  letter-spacing: -0.048em;
+}
+.find-bar {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr 0.9fr auto;
+  align-items: center;
+  gap: 0;
+  padding: 10px;
+  background: white;
+  border-radius: 16px;
+  box-shadow:
+    0 6px 22px #1b365516,
+    0 0 0 1px #10285209;
+  transform: translateY(33px);
+  margin-top: -33px;
+}
+.find-bar label,
+.result-top label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 22px;
+  color: #566682;
+  font-weight: 400;
+  position: relative;
+}
+.find-bar label + label:before {
+  content: "";
+  height: 28px;
+  position: absolute;
+  left: -22px;
+  border-left: 1px solid var(--line);
+}
+.find-bar svg {
+  width: 20px;
+  flex-shrink: 0;
+}
+.find-bar input,
+.discover select {
+  margin: 0;
+  padding: 7px 0;
+  border: 0;
+  color: #253352;
+  background: transparent;
+  width: 100%;
+  font-size: 15px;
+  cursor: pointer;
+}
+.find-bar input {
+  cursor: text;
+}
+.find-bar .primary {
+  padding: 14px 32px;
+}
+.discover .primary,
+.discover .outlineBtn {
+  border-radius: 10px;
+  font-size: 15px;
+}
+.results {
+  padding: 0 0 70px;
+}
+.result-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 18px;
+  flex-wrap: wrap;
+}
+.result-top h2 {
+  font-size: 23px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.result-top small {
+  background: #e4ebfd;
+  color: #244abc;
+  padding: 1px 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.result-top label {
+  margin: 0 0 0 auto;
+  gap: 6px;
+}
+.result-top select {
+  font-size: 14px;
+  font-weight: 500;
+}
+.job-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.job-list {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.job-list article,
+.job-reader,
+.discover dialog {
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: white;
+  box-shadow: 0 2px 5px #193d6205;
+}
+.job-list article {
+  position: relative;
+  transition: border-color 0.15s;
+}
+.job-list article:hover {
+  border-color: #9db4f4;
+}
+.job-list article.chosen {
+  background: #f0f5ff;
+  border-color: #3865eb;
+  box-shadow: 0 0 0 1px #3865eb;
+}
+.choose-job {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  text-align: left;
+  gap: 5px 14px;
+  width: 100%;
+  padding: 21px;
+  border-radius: 16px;
+}
+.role-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  grid-row: 1/3;
+}
+.role-icon svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.9;
+}
+.blue {
+  background: #dce9ff;
+  color: #204ed3;
+}
+.violet {
+  background: #eee6ff;
+  color: #713cbd;
+}
+.mint {
+  background: #d5f5ee;
+  color: #087363;
+}
+.orange {
+  background: #ffead6;
+  color: #ae5211;
+}
+.pink {
+  background: #fce6f2;
+  color: #ad3378;
+}
+.choose-job strong,
+.place {
+  grid-column: 2/-1;
+  padding-right: 28px;
+}
+.choose-job strong {
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+.place,
+.choose-job small {
+  font-size: 14px;
+  color: #52627c;
+}
+.pay,
+.choose-job small {
+  margin-top: 12px;
+}
+.pay {
+  grid-column: 2;
+  font-weight: 600;
+  font-size: 14px;
+}
+.choose-job small {
+  font-size: 13px;
+}
+.mark {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  padding: 12px;
+  color: #62728b;
+  border-radius: 12px;
+}
+.mark[aria-pressed="true"] {
+  color: var(--blue);
+}
+.mark:hover {
+  background: #e5edff;
+}
+.job-reader,
+.discover dialog {
+  padding: 32px;
+  color: inherit;
+}
+.job-reader {
+  position: sticky;
+  top: 18px;
+  max-height: calc(100vh - 36px);
+  overflow: auto;
+}
+.reader-top,
+.job-buttons,
+.job-meta,
+.job-meta span,
+.job-dates {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.reader-top .role-icon {
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+.reader-top .role-icon svg {
+  width: 32px;
+  height: 32px;
+}
+.availability {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #077453;
+  font-weight: 600;
+  font-size: 13px;
+}
+.availability:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.inactive {
+  color: #65728a;
+}
+.reader-top h2 {
+  font-size: 28px;
+  margin-top: 5px;
+}
+.job-meta,
+.job-dates {
+  flex-wrap: wrap;
+  color: #465772;
+  font-size: 14px;
+}
+.job-meta {
+  margin: 24px 0;
+  gap: 12px 23px;
+}
+.job-meta span,
+.job-dates {
+  gap: 7px;
+}
+.job-meta svg,
+.job-buttons svg {
+  width: 17px;
+  height: 17px;
+}
+.job-buttons {
+  gap: 12px;
+}
+.job-buttons button {
+  padding: 13px 22px;
+  min-height: 48px;
+  gap: 8px;
+}
+.job-buttons .primary {
+  flex: 1;
+}
+.job-buttons button:disabled,
+.mark:disabled {
+  opacity: 1;
+  color: #4b6082;
+  background: #edf2fa;
+  cursor: default;
+}
+.job-dates {
+  margin-top: 22px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 22px;
+  font-size: 13px;
+}
+.discover h3 {
+  font-size: 18px;
+  font-weight: 650;
+  margin: 24px 0 10px;
+  letter-spacing: -0.025em;
+}
+.job-reader p,
+.discover dialog p {
+  font-size: 15px;
+  line-height: 1.72;
+  color: #42516b;
+}
+.discover .tags {
+  margin-top: 8px;
+}
+.discover .tags span {
+  background: #eff3fb;
+  color: #334970;
+  font-weight: 500;
+}
+.discover .feedback,
+.discover [role="alert"] {
+  background: #e0f7ef;
+  color: #095b45;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  padding: 12px 18px;
+}
+.discover [role="alert"] {
+  background: #fff0f0;
+  color: #912442;
+}
+.discover dialog {
+  margin: auto auto 0;
+  max-width: 100%;
+  width: 100%;
+  max-height: 90dvh;
+  border-radius: 20px 20px 0 0;
+  overscroll-behavior: contain;
+}
+.discover dialog::backdrop {
+  background: #0a1e46a1;
+}
+.close-detail {
+  float: right;
+  padding: 8px;
+}
+body:has(.discover dialog[open]) {
+  overflow: hidden;
+}
+@media (min-width: 951px) {
+  .discover nav .active {
+    position: relative;
+  }
+  .discover nav .active:after {
+    content: "";
+    position: absolute;
+    bottom: -25px;
+    height: 3px;
+    background: var(--blue);
+    inset-inline: 0;
+    border-radius: 4px;
+  }
+}
+@media (max-width: 1000px) {
+  .choose-job {
+    padding: 17px;
+    gap: 6px 10px;
+  }
+  .pay {
+    grid-column: 1/3;
+  }
+  .job-reader {
+    padding: 22px;
+  }
+  .discover nav {
+    gap: 14px;
+  }
+  .find-bar label {
+    margin: 0 12px;
+  }
+  .find-bar label + label:before {
+    left: -12px;
+  }
+  .find-bar .primary {
+    padding-inline: 20px;
+  }
+}
+@media (max-width: 800px) {
+  .discover .bar nav:has(+ button) {
+    justify-content: center;
+    flex-wrap: wrap;
+    white-space: nowrap;
+    gap: 8px 16px;
+    padding: 5px 0;
+  }
+  .find-bar {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0;
+    transform: none;
+  }
+  .find-bar label + label:before {
+    display: none;
+  }
+  .find-hero {
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+  }
+  .landscape {
+    height: 135px;
+    top: 0;
+    bottom: auto;
+    width: 100%;
+  }
+  .find-hero h1 {
+    padding: 24px 0 20px;
+    max-width: 65%;
+    font-size: 28px;
+  }
+  .job-grid {
+    display: block;
+  }
+  .job-reader {
+    display: none;
+  }
+  .job-list article.chosen {
+    background: white;
+    box-shadow: none;
+    border-color: var(--line);
+  }
+  .pay {
+    grid-column: 2;
+  }
+  .result-top h2 {
+    font-size: 19px;
+  }
+}
+@media (max-width: 580px) {
+  .landscape {
+    width: 60%;
+    height: 90px;
+    mask-image: linear-gradient(to right, transparent 15%, #000 75%);
+  }
+  .find-hero h1 {
+    font-size: clamp(22px, 6.3vw, 28px);
+    max-width: 100%;
+  }
+  .find-bar label {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 0 10px;
+    gap: 8px;
+    min-height: 43px;
+  }
+  .find-bar label:first-child,
+  .find-bar label:nth-child(2) {
+    grid-column: 1/-1;
+  }
+  .find-bar svg {
+    width: 17px;
+  }
+  .find-bar label:nth-child(3) svg {
+    display: none;
+  }
+  .find-bar input {
+    font-size: 16px;
+  }
+  .find-bar .primary {
+    padding: 12px 6px;
+  }
+  .find-bar select {
+    font-size: 14px;
+  }
+  .result-top {
+    gap: 10px;
+  }
+  .result-top .link {
+    order: 3;
+    width: 100%;
+    text-align: left;
+  }
+  .result-top select {
+    font-size: 13px;
+  }
+  .discover dialog {
+    padding: 20px;
+  }
+  .reader-top h2 {
+    font-size: 22px;
+  }
+  .reader-top .role-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .reader-top {
+    gap: 10px;
+  }
+  .job-buttons button {
+    padding: 10px;
+    font-size: 14px;
+  }
+  .discover .job-meta {
+    gap: 10px;
+  }
+  .pay {
+    grid-column: 1/3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .discover * {
+    transition: none;
+  }
+}

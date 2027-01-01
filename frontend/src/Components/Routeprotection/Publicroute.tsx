@@ -2,7 +2,7 @@ import { Navigate } from "react-router-dom";
 
 const Publicroute = ({ children }: { children: React.ReactNode }) => {
   const token = localStorage.getItem("token");
-  return token ? <Navigate to="/mainpage" /> : children;
+  return token ? <Navigate to="/dashboard" /> : children;
 };
 export default Publicroute;
 
@@ -12,7 +12,7 @@ export const Publicrouteofadmin = ({
   children: React.ReactNode;
 }) => {
   const token = localStorage.getItem("admintoken");
-  return token ? <Navigate to="/landingpage" /> : children;
+  return token ? <Navigate to="/aboutadmin" /> : children;
 };
 
 export const RootRoute = ({ children }: { children: React.ReactNode }) => {
@@ -20,11 +20,11 @@ export const RootRoute = ({ children }: { children: React.ReactNode }) => {
   const admintoken = localStorage.getItem("admintoken");
 
   if (admintoken) {
-    return <Navigate to="/landingpage" />;
+    return <Navigate to="/aboutadmin" />;
   }
 
   if (token) {
-    return <Navigate to="/mainpage" />;
+    return <Navigate to="/dashboard" />;
   }
 
   return children;

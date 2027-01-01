@@ -9,10 +9,11 @@ export default function Header({
   const admin = role === "admin";
   const links = admin
     ? [
+        ["/aboutadmin", "Hiring dashboard"],
         ["/landingpage", "All jobs"],
-        ["/aboutadmin", "My dashboard"],
       ]
     : [
+        ["/dashboard", "Overview"],
         ["/mainpage", "Find jobs"],
         ["/recommendjobs", "Recommended"],
         ["/savedjobs", "Saved jobs"],
@@ -26,7 +27,10 @@ export default function Header({
   return (
     <header>
       <div className="wrap bar">
-        <Link to="/" className="brand">
+        <Link
+          to={admin ? "/aboutadmin" : role === "candidate" ? "/dashboard" : "/"}
+          className="brand"
+        >
           <svg
             width="35"
             height="35"

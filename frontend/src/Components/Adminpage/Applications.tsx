@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { api, date, message } from "../../Config";
-import Header from "../Candidatepages/Header";
+import { Mail, CalendarDays, Check, X } from "lucide-react";
+import { api, date, message, type Job } from "../../Config";
 import useFetch from "../../hooks/Usefetchpost";
+import Workspace, { Empty } from "../Workspace";
 import Problem from "../Problem";
 type Applicant = {
   id: string;
@@ -14,41 +15,35 @@ type Applicant = {
 export default function Applications() {
   const [params] = useSearchParams();
   const id = params.get("id");
-  return (
-    <>
-      <Header role="admin" />
-      <main className="page">
-        <Link className="link" to="/aboutadmin">
-          ← My jobs
-        </Link>
-        <h1 className="mt-5">Applications</h1>
-        {id ? <List key={id} id={id} /> : <p>Choose a job first.</p>}
-      </main>
-    </>
-  );
+  if (!id)
+    return (
+      <Workspace admin title="Applications" subtitle="Select an opening.">
+        <Empty title="Choose a job first" link="/aboutadmin" label="My jobs" />
+      </Workspace>
+    );
+  return <Review id={id} key={id} />;
 }
-function List({ id }: { id: string }) {
+function Review({ id }: { id: string }) {
   const result = useFetch<{
     getalljobapplications: { applications: Applicant[] };
   }>("/adminoperations/job-applications/" + encodeURIComponent(id));
-  const applications = result.data?.getalljobapplications.applications;
-  return (
-    <div className="stack">
-      <Problem {...result} />
-      {applications?.length === 0 && (
-        <p className="panel">No applications yet.</p>
-      )}
-      {applications?.map((item) => (
-        <ApplicantCard key={item.id} item={item} />
-      ))}
-    </div>
+  const role = useFetch<{ job?: Job[] }>(
+    "/adminjobhandler/job/" + encodeURIComponent(id),
   );
-}
-function ApplicantCard({ item }: { item: Applicant }) {
+  const job = role.data?.job?.[0];
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [decision, setDecision] = useState("");
-  async function decide(status: "ACCEPTED" | "REJECTED") {
+  const [decisions, setDecisions] = useState<Record<string, string>>({});
+  const people = (result.data?.getalljobapplications.applications ?? []).filter(
+    (item) =>
+      (item.candidate.name + " " + item.candidate.email)
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  const current = people.find((item) => item.id === selected) ?? people[0];
+  async function decide(item: Applicant, status: "ACCEPTED" | "REJECTED") {
     setBusy(true);
     setError("");
     try {
@@ -59,7 +54,7 @@ function ApplicantCard({ item }: { item: Applicant }) {
           item.candidateId,
         { status },
       );
-      setDecision(status);
+      setDecisions((previous) => ({ ...previous, [item.id]: status }));
     } catch (err) {
       setError(message(err));
     } finally {
@@ -67,28 +62,120 @@ function ApplicantCard({ item }: { item: Applicant }) {
     }
   }
   return (
-    <article className="panel">
-      <h2>{item.candidate.name}</h2>
-      <p>{item.candidate.email}</p>
-      <small>Applied {date(item.appliedAt)}</small>
-      <div className="actions">
-        <button
-          className="primary"
-          disabled={busy}
-          onClick={() => decide("ACCEPTED")}
-        >
-          Accept
-        </button>
-        <button
-          className="danger"
-          disabled={busy}
-          onClick={() => decide("REJECTED")}
-        >
-          Reject
-        </button>
-        <strong role="status">{decision}</strong>
-      </div>
-      {error && <p role="alert">{error}</p>}
-    </article>
+    <Workspace
+      admin
+      title="Review applicants"
+      subtitle={job?.title || "Job applications"}
+    >
+      <Link className="link" to="/aboutadmin">
+        ← My jobs
+      </Link>
+      <Problem {...role} />
+      <Problem {...result} />
+      {!result.loading && !result.error && (
+        <div className="columns review">
+          <section className="panel">
+            <h2>Applicants ({people.length})</h2>
+            <input
+              type="search"
+              aria-label="Search applicants"
+              className="my-4"
+              placeholder="Search name or email"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setError("");
+              }}
+            />
+            {people.map((person) => (
+              <button
+                key={person.id}
+                aria-pressed={current === person}
+                className="record"
+                onClick={() => {
+                  setSelected(person.id);
+                  setError("");
+                }}
+              >
+                <span className="initial">
+                  {person.candidate.name.slice(0, 1).toUpperCase()}
+                </span>
+                <div>
+                  <strong>{person.candidate.name}</strong>
+                  <p>{date(person.appliedAt)}</p>
+                </div>
+                {decisions[person.id] && (
+                  <span className={"pill " + decisions[person.id]}>
+                    {decisions[person.id].toLowerCase()}
+                  </span>
+                )}
+              </button>
+            ))}
+            {!people.length && (
+              <Empty title={query ? "No matches" : "No applications yet"} />
+            )}
+          </section>
+          {current && (
+            <article className="panel">
+              <div className="initial large">
+                {current.candidate.name.slice(0, 1).toUpperCase()}
+              </div>
+              <h2 className="mt-4">{current.candidate.name}</h2>
+              <div className="meta">
+                <span>
+                  <Mail />
+                  {current.candidate.email}
+                </span>
+                <span>
+                  <CalendarDays />
+                  Applied {date(current.appliedAt)}
+                </span>
+              </div>
+              {job && (
+                <div className="inset">
+                  <strong>{job.title}</strong>
+                  <p>
+                    {job.location} · {job.jobtype}
+                  </p>
+                  <div className="tags">
+                    {job.skillsrequired.map((skill, i) => (
+                      <span key={i}>{skill}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div className="actions">
+                <button
+                  className="primary"
+                  disabled={busy || decisions[current.id] === "ACCEPTED"}
+                  onClick={() => decide(current, "ACCEPTED")}
+                >
+                  <Check size={17} />
+                  Accept
+                </button>
+                <button
+                  className="danger"
+                  disabled={busy || decisions[current.id] === "REJECTED"}
+                  onClick={() => decide(current, "REJECTED")}
+                >
+                  <X size={17} />
+                  Reject
+                </button>
+              </div>
+              {error && <p role="alert">{error}</p>}
+              {decisions[current.id] ? (
+                <p className="success" role="status">
+                  Decision saved · {decisions[current.id].toLowerCase()}
+                </p>
+              ) : (
+                <small className="block mt-4">
+                  Earlier decisions aren’t available in this view.
+                </small>
+              )}
+            </article>
+          )}
+        </div>
+      )}
+    </Workspace>
   );
 }
